@@ -56,6 +56,7 @@
   .tip .label { color: var(--tip-line); }
   table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 15px; }
   th, td { text-align: left; padding: .45rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td code { white-space: nowrap; }
   th { color: var(--muted); font-weight: 600; }
   .flow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1.2rem 0; }
   .flow .zone { border: 1px solid var(--line); border-radius: 8px; padding: .6rem .9rem; background: var(--code-bg); text-align: center; flex: 1 1 150px; }
@@ -203,7 +204,7 @@ cd mgl</code></pre>
   <ol>
     <li>Parcourez rapidement les fichiers pour voir à quoi ressemble le projet.</li>
     <li>Soyez sûr de ce que vous faites avec la commande suivante : <code>rm -rf *</code><br>Malheur, qu'avez-vous fait ?</li>
-    <li>Tapez <code>git checkout .</code> (ou, dans les versions récentes de git, <code>git restore .</code>). Que s'est-il passé ?</li>
+    <li>Tapez <code>git restore .</code> Que s'est-il passé ?</li>
     <li>Jetez un œil dans le répertoire caché : <code>find .git</code></li>
   </ol>
 </div>
