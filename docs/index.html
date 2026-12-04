@@ -33,6 +33,7 @@
   nav li { margin: .15rem 0; }
   nav a { color: var(--muted); text-decoration: none; display: block; padding: .15rem .4rem; border-radius: 4px; }
   nav a:hover { color: var(--fg); background: var(--code-bg); }
+  nav a.active { color: var(--fg); background: var(--line); font-weight: 600; }
   main { padding: 2.5rem 3rem 6rem; max-width: 860px; }
   header h1 { font-size: 2.2rem; line-height: 1.2; margin: 0 0 .4rem; }
   header p.lead { color: var(--muted); font-size: 1.1rem; margin-top: 0; }
@@ -610,5 +611,30 @@ git stash list                      # voir ce qui est rangé</code></pre>
 </footer>
 </main>
 </div>
+<script>
+  // Grise dans le sommaire la section en cours de lecture
+  const liens = [...document.querySelectorAll('nav a[href^="#"]')];
+  const sections = liens.map(a => document.querySelector(a.getAttribute('href')));
+  const nav = document.querySelector('nav');
+  let actif = null;
+  function majSommaire() {
+    let i = 0;
+    sections.forEach((s, k) => { if (s.getBoundingClientRect().top <= 120) i = k; });
+    // en bas de page, activer la dernière section
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) i = sections.length - 1;
+    if (liens[i] === actif) return;
+    if (actif) actif.classList.remove('active');
+    actif = liens[i];
+    actif.classList.add('active');
+    // garder le lien actif visible si le sommaire défile
+    const r = actif.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    if (getComputedStyle(nav).position === 'sticky' && (r.top < n.top || r.bottom > n.bottom)) {
+      nav.scrollTop += r.top - n.top - n.height / 2;
+    }
+  }
+  window.addEventListener('scroll', majSommaire, { passive: true });
+  window.addEventListener('resize', majSommaire);
+  majSommaire();
+</script>
 </body>
 </html>
