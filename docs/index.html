@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours git — MGL</title>
+<style>
+  :root {
+    --bg: #fdfcfa; --fg: #1f2328; --muted: #5d6670; --line: #e3e0da;
+    --accent: #c2410c; --code-bg: #f3f1ec; --ex-bg: #eef6f0; --ex-line: #2f7a4b;
+    --warn-bg: #fdf3e7; --warn-line: #c2410c; --tip-bg: #eef3fb; --tip-line: #3461a8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181b; --fg: #e6e6e3; --muted: #9aa1a9; --line: #2c3036;
+      --accent: #f08a4b; --code-bg: #22252a; --ex-bg: #18261d; --ex-line: #5cb27c;
+      --warn-bg: #2a1f16; --warn-line: #f08a4b; --tip-bg: #182234; --tip-line: #7aa2e3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+  nav {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    padding: 2rem 1rem 2rem 1.5rem; border-right: 1px solid var(--line); font-size: 14px;
+  }
+  nav .brand { font-weight: 700; font-size: 15px; margin-bottom: 1rem; }
+  nav ol { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  nav li { margin: .15rem 0; }
+  nav a { color: var(--muted); text-decoration: none; display: block; padding: .15rem .4rem; border-radius: 4px; }
+  nav a:hover { color: var(--fg); background: var(--code-bg); }
+  main { padding: 2.5rem 3rem 6rem; max-width: 860px; }
+  header h1 { font-size: 2.2rem; line-height: 1.2; margin: 0 0 .4rem; }
+  header p.lead { color: var(--muted); font-size: 1.1rem; margin-top: 0; }
+  h2 { font-size: 1.6rem; margin: 3.5rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.2rem; margin: 2rem 0 .6rem; }
+  h4 { font-size: 1rem; margin: 1.5rem 0 .4rem; }
+  a { color: var(--accent); }
+  code { font: 0.9em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 1rem 1.2rem; border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .box { border-left: 4px solid; border-radius: 0 8px 8px 0; padding: .8rem 1.2rem; margin: 1.4rem 0; }
+  .box > :first-child { margin-top: 0; }
+  .box > :last-child { margin-bottom: 0; }
+  .box .label { font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; display: block; margin-bottom: .3rem; }
+  .ex { background: var(--ex-bg); border-color: var(--ex-line); }
+  .ex .label { color: var(--ex-line); }
+  .warn { background: var(--warn-bg); border-color: var(--warn-line); }
+  .warn .label { color: var(--warn-line); }
+  .tip { background: var(--tip-bg); border-color: var(--tip-line); }
+  .tip .label { color: var(--tip-line); }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 15px; }
+  th, td { text-align: left; padding: .45rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1.2rem 0; }
+  .flow .zone { border: 1px solid var(--line); border-radius: 8px; padding: .6rem .9rem; background: var(--code-bg); text-align: center; flex: 1 1 150px; }
+  .flow .zone small { display: block; color: var(--muted); }
+  .flow .arrow { color: var(--muted); font-family: ui-monospace, monospace; font-size: 14px; text-align: center; }
+  details { margin: 1rem 0; }
+  summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  footer { margin-top: 4rem; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 1rem; }
+  @media (max-width: 860px) {
+    .layout { display: block; }
+    nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 1.5rem 1.2rem 4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav aria-label="Sommaire">
+  <div class="brand">Cours git — MGL</div>
+  <ol>
+    <li><a href="#references">Références</a></li>
+    <li><a href="#principes">Principes généraux</a></li>
+    <li><a href="#outils">Outils de base</a></li>
+    <li><a href="#decouverte">Git vs GitHub : découverte</a></li>
+    <li><a href="#histoire">Écrire l'histoire</a></li>
+    <li><a href="#interne">Sous le capot : <code>git init</code></a></li>
+    <li><a href="#arriere">Revenir en arrière</a></li>
+    <li><a href="#ignorer">Ignorer des fichiers</a></li>
+    <li><a href="#plusieurs">Écrire l'histoire à plusieurs</a></li>
+    <li><a href="#dix">Les 10 commandes</a></li>
+    <li><a href="#bonnes">Bonnes pratiques</a></li>
+    <li><a href="#branches">Les branches</a></li>
+    <li><a href="#integrer">Intégrer une branche</a></li>
+    <li><a href="#tags">Tags</a></li>
+    <li><a href="#rebase-i">Réécrire l'historique</a></li>
+    <li><a href="#bisect">Bisect</a></li>
+    <li><a href="#stash">Stash</a></li>
+    <li><a href="#github">GitHub, CI/CD…</a></li>
+    <li><a href="#semver">Semantic versioning</a></li>
+    <li><a href="#douze">12 facteurs</a></li>
+  </ol>
+</nav>
+
+<main>
+<header>
+  <h1>Gérer son code avec git</h1>
+  <p class="lead">Cours et exercices du module MGL — des outils de base (<code>diff</code>, <code>patch</code>, hachage) jusqu'aux branches et au travail collaboratif.</p>
+</header>
+
+<!-- ============================================================ -->
+<h2 id="references">Références</h2>
+<ul>
+  <li><strong>Livre de référence</strong> (en français, gratuit) : <a href="https://git-scm.com/book/fr/v2">Pro Git — git-scm.com/book/fr/v2</a></li>
+  <li><strong>Antisèche interactive</strong> : <a href="http://etnbrd.github.io/git-cheatsheet/">etnbrd.github.io/git-cheatsheet</a> — montre, pour chaque commande, entre quelles zones (espace de travail, index, dépôt local, dépôt distant) elle déplace les données.</li>
+  <li><strong>Les IA génératives</strong> (ChatGPT, Claude…) sont vos amies pour retrouver une commande — à condition de comprendre ce que vous tapez avant d'appuyer sur Entrée.</li>
+  <li>Le dépôt du cours : <a href="https://github.com/sfrenot/mgl">github.com/sfrenot/mgl</a></li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="principes">Principes généraux</h2>
+<ul>
+  <li>Un ingénieur gère des <strong>projets</strong>.</li>
+  <li>Un projet, c'est avant tout de la <strong>documentation</strong>.</li>
+  <li>La documentation, c'est : un temps long, plusieurs auteurs, des problèmes d'expression…</li>
+</ul>
+<p>Dans le cas de l'informatique :</p>
+<ul>
+  <li>le code <em>est</em> de la documentation, et tout peut devenir du code ;</li>
+  <li>il existe une dualité <strong>code source / code produit</strong> :</li>
+</ul>
+<table>
+  <tr><th>Source</th><th>Outil</th><th>Produit</th></tr>
+  <tr><td><code>main.c</code></td><td><code>gcc</code></td><td>fichier objet, exécutable</td></tr>
+  <tr><td><code>Main.java</code></td><td><code>javac</code></td><td>bytecode <code>Main.class</code></td></tr>
+  <tr><td><code>page.tex</code></td><td><code>pdflatex</code></td><td><code>page.pdf</code></td></tr>
+  <tr><td><code>index.html</code></td><td>navigateur</td><td>page Web affichée</td></tr>
+  <tr><td><code>kernel/sched/*.c</code></td><td><code>make</code></td><td>noyau Linux</td></tr>
+</table>
+<div class="tip">
+  <span class="label">💡 Idée</span>
+  <p>Si je gère mon code source, alors je gère mon projet. Le produit se régénère toujours à partir de la source : c'est donc la source, et uniquement elle, qu'on versionne.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="outils">Les outils de base pour la gestion de code</h2>
+<p>Avant git, il y a quatre outils Unix qui en contiennent toutes les idées :</p>
+<table>
+  <tr><th>Outil</th><th>Rôle</th></tr>
+  <tr><td><code>diff</code></td><td>calcule les différences entre deux fichiers (ou deux répertoires avec <code>diff -r</code>)</td></tr>
+  <tr><td><code>patch</code></td><td>applique ces différences pour reconstruire la nouvelle version</td></tr>
+  <tr><td><code>shasum</code> / <code>md5</code></td><td>calcule une empreinte (hash) qui identifie un contenu de façon quasi unique</td></tr>
+  <tr><td><code>scp</code> / <code>wget</code></td><td>transfère des fichiers entre machines</td></tr>
+</table>
+
+<div class="box ex">
+  <span class="label">Exercice 1 — Patcher un fichier</span>
+  <ol>
+    <li>Créez un fichier <code>test_v0.txt</code> contenant quelques lignes de texte.</li>
+    <li>Créez un second fichier <code>test_v1.txt</code> avec quelques lignes modifiées.</li>
+    <li>Lancez <code>diff test_v0.txt test_v1.txt</code> et observez le format de sortie (essayez aussi <code>diff -u</code>, le format utilisé par git).</li>
+    <li>Sauvegardez dans <code>patch.test</code> la sortie permettant de passer de la version 0 à la version 1.</li>
+    <li>Renommez <code>test_v1.txt</code> en <code>test_v1.txt.sav</code>.</li>
+    <li>Montrez qu'avec la commande <code>patch</code> vous pouvez reconstruire un <code>test_v1.txt</code> strictement identique à <code>test_v1.txt.sav</code>.</li>
+  </ol>
+  <details>
+    <summary>Indice</summary>
+<pre><code>diff -u test_v0.txt test_v1.txt &gt; patch.test
+mv test_v1.txt test_v1.txt.sav
+cp test_v0.txt test_v1.txt
+patch test_v1.txt &lt; patch.test
+cmp test_v1.txt test_v1.txt.sav &amp;&amp; echo "identiques"</code></pre>
+  </details>
+</div>
+
+<div class="box ex">
+  <span class="label">Exercice 2 — Manipuler une empreinte SHA-256</span>
+  <p>Sous macOS : <code>shasum -a 256 fichier</code> — sous Linux : <code>sha256sum fichier</code>.</p>
+  <ol>
+    <li>Créez un fichier contenant un seul espace et calculez son empreinte.</li>
+    <li>Modifiez un seul octet du fichier : vérifiez que l'empreinte est complètement différente.</li>
+    <li>Trouvez un contenu dont l'empreinte commence par <code>0000</code>.</li>
+  </ol>
+  <details>
+    <summary>Indice</summary>
+    <p>Faites varier un compteur dans le texte jusqu'à tomber sur la bonne empreinte (il faut en moyenne 16⁴ = 65 536 essais) :</p>
+<pre><code>i=0
+until echo "Bonjour $i" | shasum -a 256 | grep -q '^0000'; do i=$((i+1)); done
+echo "Bonjour $i"</code></pre>
+    <p>Une variante avec <code>md5</code> se trouve dans <a href="https://github.com/sfrenot/mgl/blob/master/examples/md5.sh"><code>examples/md5.sh</code></a>. C'est le principe de la « preuve de travail » des blockchains.</p>
+  </details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="decouverte">Git vs GitHub : première découverte</h2>
+<p><strong>git</strong> est le logiciel qui gère l'historique, sur votre machine. <strong>GitHub</strong> est un site qui héberge des dépôts git et ajoute des services autour (voir <a href="#github">plus bas</a>).</p>
+<div class="box ex">
+  <span class="label">Exercice 3 — Cloner et tout casser</span>
+<pre><code>git clone https://github.com/sfrenot/mgl
+cd mgl</code></pre>
+  <ol>
+    <li>Parcourez rapidement les fichiers pour voir à quoi ressemble le projet.</li>
+    <li>Soyez sûr de ce que vous faites avec la commande suivante : <code>rm -rf *</code><br>Malheur, qu'avez-vous fait ?</li>
+    <li>Tapez <code>git checkout .</code> (ou, dans les versions récentes de git, <code>git restore .</code>). Que s'est-il passé ?</li>
+    <li>Jetez un œil dans le répertoire caché : <code>find .git</code></li>
+  </ol>
+</div>
+<div class="warn">
+  <span class="label">Attention</span>
+  <p><code>rm -rf *</code> ne supprime pas le répertoire caché <code>.git</code> : c'est lui qui contient toute l'histoire du projet, et c'est pour cela que tout peut être restauré. Supprimer <code>.git</code>, c'est perdre l'historique local.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="histoire">Faire progresser l'histoire de votre code</h2>
+<p>Le principe de git est de <strong>raconter une histoire</strong> : celle de l'évolution de votre code, étape par étape. Chaque étape s'appelle un <strong>commit</strong>.</p>
+
+<h3>1. Écrire le nouveau code</h3>
+<ul>
+  <li>Ajout / modification / suppression de lignes → revient à un <code>diff</code>/<code>patch</code> sur un fichier ;</li>
+  <li>ajout / suppression de fichiers ou de répertoires → revient à un <code>diff -r</code>/<code>patch</code> sur une arborescence.</li>
+</ul>
+
+<h3>2. Choisir ce qui fera partie de la prochaine étape</h3>
+<p>Tous les fichiers modifiés ne font pas forcément partie de l'histoire (fichiers de test, fichiers intermédiaires…).</p>
+<table>
+  <tr><th>Commande</th><th>Rôle</th></tr>
+  <tr><td><code>git status</code></td><td>liste les fichiers dans trois états : <em>Changes to be committed</em> (prêts pour la suite de l'histoire), <em>Changes not staged for commit</em> (modifiés mais pas retenus), <em>Untracked files</em> (non suivis par git)</td></tr>
+  <tr><td><code>git diff</code></td><td>affiche les modifications non encore préparées (<code>git diff --staged</code> : celles qui sont préparées)</td></tr>
+  <tr><td><code>git add fichier</code></td><td>prépare un fichier pour la suite de l'histoire</td></tr>
+  <tr><td><code>git rm fichier</code></td><td>supprime un fichier et prépare cette suppression</td></tr>
+</table>
+<p><code>git add</code> et <code>git rm</code> ne modifient pas l'histoire : ils <strong>préparent</strong> la prochaine étape dans une zone temporaire, l'<strong>index</strong>.</p>
+
+<h3>3. Valider (« committer ») la suite de l'histoire</h3>
+<p><code>git commit</code> enregistre l'étape préparée et demande un court texte qui la résume. Chaque commit reçoit un identifiant unique (un hash, comme dans l'exercice 2). On peut revenir à n'importe quel commit, du plus récent au tout premier. Tout est enregistré <strong>localement</strong>, dans le répertoire <code>.git</code> de la machine où vous tapez la commande.</p>
+<table>
+  <tr><th>Commande</th><th>Rôle</th></tr>
+  <tr><td><code>git log</code></td><td>affiche l'histoire (les commits)</td></tr>
+  <tr><td><code>git reflog</code></td><td>affiche tous les déplacements de <code>HEAD</code>, même ceux qui ne sont plus visibles dans <code>git log</code> — votre filet de sécurité</td></tr>
+  <tr><td><code>git commit -m "message"</code></td><td>valide l'étape avec un message d'une ligne</td></tr>
+</table>
+<p>Exemple complet :</p>
+<pre><code>echo "Bonjour" &gt; hello.txt
+git status                      # hello.txt est "Untracked"
+git add hello.txt
+git status                      # hello.txt est "to be committed"
+git commit -m "Ajout du fichier hello"
+git log --oneline</code></pre>
+
+<div class="warn">
+  <span class="label">Raccourci à éviter au début</span>
+  <p><code>git commit -am "message"</code> prépare automatiquement <strong>tous les fichiers déjà suivis et modifiés</strong> (pas les nouveaux fichiers) puis committe. Pratique, mais on y glisse vite un fichier de débogage. Prenez l'habitude de faire un <code>git status</code> et un <code>git diff --staged</code> avant chaque commit : c'est aussi l'occasion de relire le travail de la session.</p>
+</div>
+
+<h3>Les trois zones</h3>
+<div class="flow">
+  <div class="zone"><strong>Working space</strong><small>zone de travail</small></div>
+  <div class="arrow">git add / git rm →</div>
+  <div class="zone"><strong>Index</strong><small>préparation de l'histoire</small></div>
+  <div class="arrow">git commit →</div>
+  <div class="zone"><strong>Dépôt local</strong><small>histoire validée</small></div>
+</div>
+<p>L'index et le dépôt local sont tous deux stockés dans le répertoire <code>.git</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="interne">Sous le capot : partir d'un dépôt vierge</h2>
+<div class="box ex">
+  <span class="label">Exercice 4 — Ce que fabrique git</span>
+  <ol>
+    <li>Dans un répertoire vide, lancez <code>git init</code> et regardez ce qui apparaît (<code>find .git</code>).</li>
+    <li>Créez un fichier vide <code>toto.txt</code>, ajoutez-le et committez-le.</li>
+    <li>À partir du fichier <code>.git/HEAD</code>, remontez jusqu'à la branche courante (<code>.git/refs/heads/…</code>), puis jusqu'au hash du commit.</li>
+    <li>Avec <code>git cat-file -t &lt;hash&gt;</code> (type) et <code>git cat-file -p &lt;hash&gt;</code> (contenu), parcourez commit → tree → blob pour comprendre comment git représente votre projet.</li>
+  </ol>
+<pre><code>mkdir /tmp/essai &amp;&amp; cd /tmp/essai
+git init
+touch toto.txt
+git add toto.txt
+git commit -m "Premier commit"
+cat .git/HEAD                       # ref: refs/heads/main (ou master)
+cat .git/refs/heads/main            # hash du commit
+git cat-file -p &lt;hash-du-commit&gt;    # montre un "tree"
+git cat-file -p &lt;hash-du-tree&gt;      # montre le "blob" de toto.txt</code></pre>
+  <p>Pour aller plus loin : le <a href="https://github.com/sfrenot/mgl/tree/master/gitinternal">TP sur le fonctionnement interne de git</a> et le chapitre <a href="https://git-scm.com/book/fr/v2/Les-tripes-de-Git-Les-objets-de-Git">« Les tripes de Git — Les objets »</a> du livre Pro Git.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="arriere">Revenir en arrière</h2>
+<p>On a le droit de se tromper : revenir en arrière dans l'histoire est simple. Plus l'erreur est ancienne, plus le retour peut être délicat. Référence : <a href="https://git-scm.com/book/fr/v2/Les-bases-de-Git-Annuler-des-actions">Pro Git — Annuler des actions</a>.</p>
+
+<h3>Dans la zone de travail</h3>
+<p><em>« J'ai modifié un fichier, mais je veux revenir à la dernière version committée. »</em></p>
+<pre><code>git diff README.md              # voir ce qui a changé
+git checkout README.md          # annuler les modifications (ou : git restore README.md)
+git checkout .                  # tout restaurer, récursivement</code></pre>
+<p>On peut aussi récupérer une version plus ancienne d'un fichier :</p>
+<pre><code>git log --oneline               # trouver les versions disponibles
+git checkout 17446f4 README.md  # version d'un commit particulier
+git checkout HEAD README.md     # version du dernier commit
+git checkout HEAD^ README.md    # version de l'avant-dernier commit
+git checkout HEAD~3 README.md   # trois commits en arrière (= HEAD^^^)</code></pre>
+<div class="warn">
+  <span class="label">Attention</span>
+  <p>Restaurer un fichier écrase vos modifications non committées : elles ne sont <strong>pas</strong> récupérables.</p>
+</div>
+
+<h3>Dans l'index</h3>
+<p><em>« J'ai ajouté par erreur un fichier à l'index. »</em></p>
+<pre><code>git reset toto.pdf              # retire toto.pdf de l'index (ou : git restore --staged toto.pdf)
+                                # le fichier reste intact dans la zone de travail</code></pre>
+
+<h3>Dans l'histoire validée</h3>
+<p><em>« J'ai committé, mais l'histoire n'est pas bonne. »</em></p>
+<pre><code>git commit --amend              # corrige le dernier commit (message ou contenu)
+git reset --hard HEAD^^         # revient deux commits en arrière et efface les modifications
+git revert &lt;hash&gt;               # crée un nouveau commit qui annule un commit existant</code></pre>
+<div class="warn">
+  <span class="label">Règle d'or</span>
+  <p><code>--amend</code> et <code>reset --hard</code> <strong>réécrivent</strong> l'histoire : à réserver aux commits qui n'ont pas encore été poussés. Pour annuler un commit déjà partagé, utilisez <code>git revert</code>. Et si vous avez perdu un commit, <code>git reflog</code> permet presque toujours de le retrouver.</p>
+</div>
+<p>À ce stade, vous savez utiliser git localement. Pour démarrer un nouveau projet de zéro : <code>git init</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="ignorer">Ignorer des fichiers</h2>
+<p>Un fichier <code>.gitignore</code> liste les fichiers que git doit ignorer (binaires, fichiers temporaires, secrets…). Il s'applique au répertoire qui le contient et à ses sous-répertoires.</p>
+<pre><code># .gitignore
+*.class
+*.o
+*~
+node_modules/
+.env</code></pre>
+<p>Des modèles prêts à l'emploi par langage : <a href="https://github.com/github/gitignore">github.com/github/gitignore</a>. Documentation : <a href="https://git-scm.com/docs/gitignore">git-scm.com/docs/gitignore</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="plusieurs">Écrire l'histoire à plusieurs</h2>
+<p>Quand le code est partagé entre plusieurs personnes, on utilise un <strong>dépôt distant</strong> : un serveur qui stocke une copie du répertoire <code>.git</code> et la synchronise avec celles des participants. Le service minimal est un simple serveur SSH ; GitHub ou GitLab ajoutent de nombreux services par-dessus.</p>
+<p>Git est utilisé bien au-delà du code : plans de fabrication, textes de loi, articles de recherche…</p>
+
+<h3>Le cycle de travail</h3>
+<ol>
+  <li><strong>Récupération initiale</strong>, une seule fois : <code>git clone &lt;url&gt;</code>. En séance, nous clonons avec un jeton d'accès (<em>token</em>) déposé pendant le cours dans <a href="https://docs.google.com/document/d/1cWD2do3I2KzsKROWc26XSqC7xLOvCoQ0BiMnhe5o1io/edit?usp=sharing">ce document partagé</a> :
+<pre><code>git clone https://sfrenot:&lt;token&gt;@github.com/sfrenot/mgl.git</code></pre>
+  Dans un vrai projet, on utilise plutôt son propre compte GitHub et une clé SSH (<code>ssh-keygen -t ed25519</code>, puis dépôt de la clé publique <code>~/.ssh/id_ed25519.pub</code> dans les paramètres GitHub).</li>
+  <li><strong>Au début de chaque session</strong>, récupérez le travail des autres : <code>git pull</code></li>
+  <li><strong>Après vos commits</strong>, envoyez-les : <code>git push</code></li>
+</ol>
+
+<div class="box ex">
+  <span class="label">Exercice 5 — Contribuer au dépôt du cours</span>
+  <ol>
+    <li>Clonez le dépôt avec le token.</li>
+    <li>Ajoutez un fichier à votre nom, committez, poussez.</li>
+    <li>Recommencez quelques minutes plus tard : que se passe-t-il quand vos camarades ont poussé avant vous ?</li>
+  </ol>
+</div>
+
+<h3>Si un push échoue, pas de panique</h3>
+<pre><code>$ git push
+To github.com:sfrenot/mgl.git
+ ! [rejected]        master -&gt; master (fetch first)
+error: failed to push some refs to 'github.com:sfrenot/mgl.git'
+hint: Updates were rejected because the remote contains work that you do
+hint: not have locally. ...</code></pre>
+<p>Quelqu'un a poussé avant vous : le dépôt distant contient des commits que vous n'avez pas. Git refuse pour ne rien détruire. Il suffit d'intégrer ces commits puis de pousser à nouveau :</p>
+<pre><code>git pull        # récupère et fusionne le travail des autres (résolvez les conflits éventuels)
+git push</code></pre>
+<p>Ne perdez jamais votre sang-froid : essayez de comprendre ce qui se passe. Au pire, clonez le projet dans un autre répertoire pour comparer. Le problème ne peut venir que de votre dépôt local, et git vous protège.</p>
+<div class="tip">
+  <span class="label">Vos amis pour savoir où vous en êtes</span>
+<pre><code>git status
+git diff
+git log --oneline --graph --decorate --all
+git reflog</code></pre>
+  <p>Toutes ces commandes sont des vues sur la base de données cachée dans <code>.git</code>. N'hésitez pas à y faire un tour pour voir comment elle évolue.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="dix">Les 10 commandes à connaître</h2>
+<p>Avec ces commandes, vous pouvez travailler comme un développeur standard : demandez simplement à votre responsable dans quelle branche travailler.</p>
+<table>
+  <tr><th>Commande</th><th>Rôle</th></tr>
+  <tr><td><code>git clone</code></td><td>copier un dépôt distant sur sa machine</td></tr>
+  <tr><td><code>git status</code></td><td>voir l'état des fichiers et ce qui sera committé</td></tr>
+  <tr><td><code>git diff</code></td><td>voir le détail des modifications</td></tr>
+  <tr><td><code>git add</code></td><td>préparer des modifications pour le prochain commit</td></tr>
+  <tr><td><code>git commit</code></td><td>enregistrer une étape de l'histoire</td></tr>
+  <tr><td><code>git log</code></td><td>lire l'histoire</td></tr>
+  <tr><td><code>git push</code></td><td>envoyer ses commits au dépôt distant</td></tr>
+  <tr><td><code>git pull</code></td><td>récupérer et intégrer les commits des autres</td></tr>
+  <tr><td><code>git checkout</code></td><td>restaurer un fichier ou changer de branche</td></tr>
+  <tr><td><code>git reset</code></td><td>retirer de l'index, ou déplacer la branche vers un autre commit</td></tr>
+</table>
+<p><code>git init</code> est rarement utilisé en pratique : on crée le projet sur GitHub/GitLab, puis on le clone.</p>
+
+<!-- ============================================================ -->
+<h2 id="bonnes">Bonnes pratiques</h2>
+<ul>
+  <li>Utilisez git <strong>tout le temps</strong>.</li>
+  <li>Ne poussez que du code qui <strong>fonctionne</strong>.</li>
+  <li>Supprimez commentaires inutiles et code mort : l'historique est là pour garder les anciennes versions.</li>
+  <li>Jamais de <strong>binaires</strong> ni de fichiers générés.</li>
+  <li>Jamais de <strong>mots de passe, clés ou tokens</strong>.</li>
+  <li>Pas de <code>git add .</code> ou <code>git add *</code> à l'aveugle : vérifiez avec <code>git status</code> ce que vous ajoutez.</li>
+  <li>Des commits courts, avec un message qui dit <em>pourquoi</em>.</li>
+  <li>Tout est enregistré depuis l'origine du projet : si le dépôt est devenu trop lourd, ou contient des données qu'il ne devrait pas, repartez d'un nouveau dépôt (un secret poussé doit de toute façon être révoqué).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="branches">Les branches</h2>
+<p>Une branche permet de développer une fonctionnalité (<em>feature</em>) à l'écart, sans casser la branche principale ni bloquer les autres. Une fois la fonctionnalité terminée, on la réintègre. Mécanisme simple, qui peut devenir cauchemardesque s'il est mal utilisé.</p>
+<pre><code>git branch                      # lister les branches locales
+git branch -a                   # lister aussi les branches distantes
+git branch toto                 # créer la branche toto
+git checkout toto               # basculer sur toto (ou : git switch toto)
+git checkout -b toto            # créer et basculer en une commande (ou : git switch -c toto)</code></pre>
+<p>Ensuite, tout est classique : <code>add</code>, <code>commit</code>, <code>push</code>. Au premier push, git demande à quelle branche distante associer la vôtre :</p>
+<pre><code>git push -u origin toto</code></pre>
+<div class="tip">
+  <span class="label">Remarque</span>
+  <p>Selon votre configuration, la branche principale s'appelle <code>main</code> ou <code>master</code> (le dépôt du cours utilise <code>master</code>). Pour que <code>git init</code> crée <code>main</code> : <code>git config --global init.defaultBranch main</code>.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="integrer">Intégrer une branche : rebase puis merge</h2>
+<p>Pendant que vous travailliez sur <code>feature</code>, la branche <code>main</code> a pu avancer. Avant d'intégrer :</p>
+<ol>
+  <li><code>git rebase main</code> (depuis <code>feature</code>) <strong>rejoue vos commits de <code>feature</code> par-dessus la dernière version de <code>main</code></strong>. Votre branche repart ainsi du point le plus récent. Des conflits peuvent apparaître : on les résout commit par commit (<code>git add</code> puis <code>git rebase --continue</code>).</li>
+  <li>Une fois la branche à jour (et souvent relue par l'intégrateur du projet), on la fusionne :
+<pre><code>git checkout main
+git merge --no-ff feature</code></pre>
+  <code>--no-ff</code> force la création d'un commit de fusion, pour garder une trace visible de la branche dans l'historique.</li>
+</ol>
+<p>Référence : <a href="https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Rebaser-Rebasing">Pro Git — Rebaser</a>.</p>
+
+<h3>Visualiser l'historique</h3>
+<p>Créez un alias pour afficher le graphe des branches :</p>
+<pre><code>git config --global alias.lola "log --graph --decorate --pretty=oneline --abbrev-commit --all"
+git lola</code></pre>
+<p>D'autres alias possibles (<code>git config --list</code> pour voir votre configuration) :</p>
+<pre><code>git config --global alias.glog "log --oneline --decorate --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)&lt;%an&gt;%Creset'"
+git config --global alias.glogg '!git glog --branches --remotes'
+git config --global alias.glogs '!git glog --stat'</code></pre>
+
+<div class="box ex">
+  <span class="label">Exercice 6 — Rebase et merge avec conflit</span>
+  <p>Le script <a href="https://github.com/sfrenot/mgl/blob/master/examples/simple.sh"><code>examples/simple.sh</code></a> fabrique un petit dépôt dans <code>./tmp</code> : un fichier <code>empty</code> modifié à la fois dans <code>main</code> et dans <code>feature</code>. Une variante sans conflit existe : <a href="https://github.com/sfrenot/mgl/blob/master/examples/simpleNoConflit.sh"><code>simpleNoConflit.sh</code></a>.</p>
+<pre><code>git config --global init.defaultBranch main   # le script suppose une branche "main"
+bash examples/simple.sh
+cd tmp</code></pre>
+  <p>Objectif : intégrer <code>feature</code> dans <code>main</code> pour obtenir un historique linéaire avec une bulle de fusion. Cherchez avant d'ouvrir la solution !</p>
+  <details>
+    <summary>Solution</summary>
+<pre><code>git rebase main                 # conflit sur "empty" : éditez le fichier
+git add empty
+git rebase --continue
+git checkout main
+git merge --no-ff feature</code></pre>
+    <p>Avec <code>git lola</code>, vous devez obtenir :</p>
+<pre><code>*   0231f65 (HEAD -&gt; main) Merge branch 'feature'
+|\
+| * 957874b (feature) Ajout B dans empty/feature
+|/
+* 859417d Ajout C dans main
+* f47e1dd Ajout A dans empty/main</code></pre>
+    <p>Si vous obtenez ceci, vous avez oublié le rebase (les deux lignes se croisent) :</p>
+<pre><code>*   b51b22e (HEAD -&gt; main) Merge branch 'feature'
+|\
+| * c1acc57 (feature) Ajout B dans empty/feature
+* | 34930f1 Ajout C dans main
+|/
+* 4ceeacb Ajout A dans empty/main</code></pre>
+    <p>Comment revenir en arrière ? Replacez <code>main</code> sur son dernier commit avant la fusion, puis recommencez correctement :</p>
+<pre><code>git reset --hard 34930f1        # sur main : annule le merge
+git checkout feature
+git rebase main
+git checkout main
+git merge --no-ff feature</code></pre>
+  </details>
+</div>
+
+<h3>Faire le ménage</h3>
+<p>Une fois la fonctionnalité intégrée, supprimez les branches devenues inutiles :</p>
+<pre><code>git branch -d toto                  # supprime la branche locale
+git push origin --delete toto       # supprime la branche distante</code></pre>
+<p>Le ménage est-il fini ? Regardez <code>git branch -a</code> sur la machine d'un camarade : les références <code>remotes/origin/toto</code> y sont toujours. Chacun doit lancer :</p>
+<pre><code>git fetch --prune                   # oublie les branches distantes supprimées</code></pre>
+<p>Astuce : de nombreuses commandes acceptent <code>--dry-run</code> (ou <code>-n</code>) pour afficher ce qu'elles feraient sans rien exécuter, par exemple <code>git push --dry-run</code>, <code>git fetch --prune --dry-run</code> ou <code>git clean -n</code>.</p>
+
+<h3>Conseils sur les branches</h3>
+<ul>
+  <li>Si vous ne savez pas à quoi elles vont vous servir, ne les utilisez pas.</li>
+  <li>Si votre projet s'organise en branches, demandez la documentation et suivez-la.</li>
+  <li>Faites le ménage à la fin de vos branches.</li>
+  <li>N'attendez pas pour fusionner : plus une branche vit longtemps, plus les conflits sont nombreux.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="tags">Les tags</h2>
+<p>Quand le projet atteint une étape importante, on la marque d'une étiquette pour pouvoir y revenir facilement.</p>
+<pre><code>git tag -a v1.0 -m "Première version livrée"
+git tag                             # lister les tags
+git push origin v1.0                # les tags ne sont pas poussés automatiquement
+git checkout v1.0                   # revenir à cette version</code></pre>
+<p>Référence : <a href="https://git-scm.com/book/fr/v2/Les-bases-de-Git-%C3%89tiquetage">Pro Git — Étiquetage</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="rebase-i">Réécrire l'historique : <code>rebase -i</code></h2>
+<p>Fatigué, vous avez committé un gros commit « Mise à jour du code » qui mélange une correction, une nouvelle fonction et du code de débogage. Le lendemain, vous voulez le réorganiser. Le rebase interactif permet de réordonner, fusionner, renommer ou découper les derniers commits :</p>
+<pre><code>git rebase -i HEAD~3                # retravailler les 3 derniers commits</code></pre>
+<div class="warn">
+  <span class="label">Attention</span>
+  <p>C'est un peu addictif. Mais ne réécrivez <strong>jamais</strong> des commits déjà poussés : vos collègues ont construit dessus.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="bisect">Bisect : trouver le commit fautif</h2>
+<p><em>« Ça marchait la semaine dernière, maintenant c'est cassé. »</em> <code>git bisect</code> cherche par dichotomie, dans l'historique, le commit qui a introduit le problème : à chaque étape, vous indiquez si la version proposée est bonne ou mauvaise.</p>
+<pre><code>git bisect start
+git bisect bad                      # la version actuelle est cassée
+git bisect good v1.0                # celle-ci fonctionnait
+# git vous place sur un commit intermédiaire : testez, puis
+git bisect good                     # ou : git bisect bad
+# ... jusqu'à ce que git affiche le premier commit fautif
+git bisect reset</code></pre>
+<p><em>« J'avais écrit cette fonction, mais elle a disparu… »</em> Pour retrouver le commit qui a ajouté ou supprimé un texte, utilisez plutôt :</p>
+<pre><code>git log -S "nomDeLaFonction" --oneline</code></pre>
+<p>Référence : <a href="https://git-scm.com/docs/git-bisect">git-scm.com/docs/git-bisect</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="stash">Arf, j'ai oublié le stash</h2>
+<p><em>« Je modifie mon code et Raoul travaille en même temps que moi. Je dois récupérer son code, mais je ne peux pas committer le mien, il est instable. »</em></p>
+<p>La remise (<em>stash</em>) met vos modifications de côté le temps d'un <code>pull</code> :</p>
+<pre><code>git stash                           # range les modifications en cours
+git pull                            # récupère le travail de Raoul
+git stash pop                       # ressort vos modifications
+git stash list                      # voir ce qui est rangé</code></pre>
+<p>Référence : <a href="https://git-scm.com/book/fr/v2/Utilitaires-Git-Remisage-et-nettoyage">Pro Git — Remisage et nettoyage</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="github">Et GitHub, la CI/CD, le site Web… ?</h2>
+<p>Un code passe par trois environnements :</p>
+<table>
+  <tr><th>Environnement</th><th>Ce qui circule</th></tr>
+  <tr><td>Développement</td><td>le code</td></tr>
+  <tr><td>Exécution (<em>runtime</em>)</td><td>le code + ses bibliothèques</td></tr>
+  <tr><td>Exploitation (production)</td><td>le code + ses bibliothèques + les contraintes non fonctionnelles (performance, sécurité, disponibilité…)</td></tr>
+</table>
+<p>Il faut garantir :</p>
+<ul>
+  <li>que le code exécuté est bien le même partout ;</li>
+  <li>que les modifications du code sont connues de tous ;</li>
+  <li>que le code progresse dans un sens maîtrisé (pas d'introduction de bugs) ;</li>
+</ul>
+<p>…et ce, sur la seule dimension qui compte vraiment : l'exploitation. « Ça marche sur ma machine » ne suffit pas : il faut passer de <em>ma machine</em> à <em>une machine connue</em>, puis à <em>une machine inconnue</em>. Il faut aussi savoir raisonner sur le très long terme (10, 20 ans) et avec de nombreux participants (1, 3, 10, 100 développeurs).</p>
+<p><strong>Point commun à ces trois environnements : il faut un outil de gestion de code.</strong></p>
+
+<p><strong>git</strong> gère les sources du projet ; <strong>GitHub</strong> (ou GitLab) est une plateforme communautaire qui héberge des dépôts git. Les opérations git y sont reproductibles, mais plus lentement et avec une connexion Internet obligatoire : en ligne de commande, git reste autonome et rapide. En revanche, ces plateformes offrent des fonctions collectives incomparables.</p>
+
+<h3>Pour votre projet</h3>
+<ul>
+  <li>gestion fine des développeurs et de leurs droits d'accès ;</li>
+  <li>visualisation de l'historique et des versions ;</li>
+  <li>gestion de projet : <em>issues</em>, suivi de bugs, revues de code (<em>pull requests</em> / <em>merge requests</em>) ;</li>
+  <li>messagerie et discussions ;</li>
+  <li>site Web associé au projet — cette page est d'ailleurs publiée avec <a href="https://docs.github.com/fr/pages">GitHub Pages</a> ;</li>
+  <li>intégration et déploiement continus (CI/CD) : tests automatiques à chaque push, notifications, déclencheurs…</li>
+</ul>
+
+<h3>Pour vos projets</h3>
+<p>GitHub/GitLab fonctionnent aussi comme un réseau social de développeurs :</p>
+<ul>
+  <li>mise en relation ;</li>
+  <li><em>fork</em> d'un projet pour proposer des améliorations ;</li>
+  <li>traçabilité de l'origine et de la propriété du code ;</li>
+  <li>alertes de sécurité sur les dépendances vulnérables ;</li>
+  <li>projets publics ou privés ;</li>
+  <li>intégration d'assistants IA (Copilot…).</li>
+</ul>
+<p>Autres gestionnaires de versions : Mercurial, Subversion (centralisé).</p>
+
+<!-- ============================================================ -->
+<h2 id="semver">Semantic versioning</h2>
+<p>Le <a href="https://semver.org/lang/fr/">versionnage sémantique</a> donne un sens à chaque partie d'un numéro de version <code>MAJEUR.MINEUR.CORRECTIF</code> :</p>
+<table>
+  <tr><th>Partie</th><th>On l'incrémente quand…</th><th>Exemple</th></tr>
+  <tr><td>MAJEUR</td><td>on casse la compatibilité (<em>breaking change</em>)</td><td>1.4.2 → 2.0.0</td></tr>
+  <tr><td>MINEUR</td><td>on ajoute une fonctionnalité sans rien casser</td><td>1.4.2 → 1.5.0</td></tr>
+  <tr><td>CORRECTIF</td><td>on corrige un bug</td><td>1.4.2 → 1.4.3</td></tr>
+  <tr><td><code>-xx</code></td><td>version de pré-publication (alpha, beta, <em>release candidate</em>)</td><td>2.0.0-rc.1</td></tr>
+</table>
+<p>Les numéros de version se posent naturellement avec des <a href="#tags">tags git</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="douze">Les applications à 12 facteurs</h2>
+<p>Bonnes pratiques pour les applications Web / SaaS, détaillées sur <a href="https://12factor.net/fr/">12factor.net/fr</a> :</p>
+<ol>
+  <li><strong>Base de code</strong> : une base de code suivie dans un gestionnaire de versions, plusieurs déploiements.</li>
+  <li><strong>Dépendances</strong> : déclarées explicitement et isolées.</li>
+  <li><strong>Configuration</strong> : stockée dans l'environnement (variables d'environnement).</li>
+  <li><strong>Services externes</strong> : traités comme des ressources attachées.</li>
+  <li><strong>Build, release, run</strong> : étapes séparées (build + config → release ; release + machine → run).</li>
+  <li><strong>Processus</strong> : l'application s'exécute comme un ou plusieurs processus sans état.</li>
+  <li><strong>Associations de ports</strong> : les services sont exposés via un port TCP.</li>
+  <li><strong>Concurrence</strong> : on monte en charge en ajoutant des processus.</li>
+  <li><strong>Jetable</strong> : démarrage rapide et arrêt propre pour plus de robustesse.</li>
+  <li><strong>Parité dev/prod</strong> : développement, préproduction et production aussi proches que possible.</li>
+  <li><strong>Logs</strong> : traités comme des flux d'événements.</li>
+  <li><strong>Processus d'administration</strong> : lancés comme des processus ponctuels.</li>
+</ol>
+
+<footer>
+  Cours MGL — sources sur <a href="https://github.com/sfrenot/mgl">github.com/sfrenot/mgl</a>.
+</footer>
+</main>
+</div>
+</body>
+</html>
